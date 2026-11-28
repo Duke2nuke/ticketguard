@@ -1,0 +1,21 @@
+{
+  "dependencies": {
+    "@forge/api": "^8.0.0",
+    "@forge/bridge": "^7.0.0",
+    "@forge/kvs": "^2.0.0",
+    "@forge/resolver": "^2.0.0",
+    "@forge/ui": "^1.0.0"
+  },
+  "description": "TicketGuard — Rovo guardrail agent that scores Jira ticket readiness with cited evidence. Codegeist 2026, Software Teams.",
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "src/index.js",
+  "name": "ticketguard",
+  "private": true,
+  "scripts": {
+    "eval": "node eval/run-eval.js",
+    "test": "node --test"
+  },
+  "version": "0.1.0"
+}

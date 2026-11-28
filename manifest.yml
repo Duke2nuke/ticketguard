@@ -1,0 +1,147 @@
+# TicketGuard — Forge manifest, Codegeist 2026, v0.1 local scaffold.
+# UNVERIFIED-LIVE: this manifest has NOT passed `forge lint` / `forge
+# deploy` in this session (no Atlassian account was available). The
+# module keys and shapes below follow the public Forge docs as
+# understood in this session; run `forge lint` on a real dev site
+# before treating it as valid. Do NOT claim it is deployed.
+#
+# App id: `forge create` replaces the placeholder below with the real
+# app id. Never ship the placeholder to Devpost.
+modules:
+  jira:issuePanel:
+    - key: ticketguard-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: TicketGuard
+  jira:workflowValidator:
+    - key: ticketguard-validator
+      name: TicketGuard readiness validator
+      description: Blocks a transition when TicketGuard scores the issue RED (below 60). AMBER allows the transition; GREEN allows it.
+      function: validator
+  rovo:agent:
+    - key: ticketguard-agent
+      name: TicketGuard
+      description: Guardrail agent that scores Jira ticket readiness with cited evidence.
+      prompt:
+        resource: agent-prompt
+      conversationStarters:
+        - Is TG-123 ready to work on?
+        - Why is this ticket blocked?
+        - Draft a fix for this ticket
+      actions:
+        - check-readiness
+        - explain-blockers
+        - draft-fix
+  rovo:mcp:
+    - key: ticketguard-mcp
+      name: TicketGuard MCP
+      description: MCP tools that score Jira ticket readiness and find duplicate tickets, with cited evidence.
+      tools:
+        - get-readiness
+        - find-duplicates
+  action:
+    - key: check-readiness
+      name: Check ticket readiness
+      description: What is the readiness score and verdict for this Jira issue?
+      function: check-readiness-fn
+      actionVerb: GET
+      inputs:
+        issueKey:
+          type: string
+          title: Issue key
+          description: Jira issue key, e.g. TG-123
+          required: false
+    - key: explain-blockers
+      name: Explain ticket blockers
+      description: Why is this Jira issue blocked, and what is the evidence for each blocker?
+      function: explain-blockers-fn
+      actionVerb: GET
+      inputs:
+        issueKey:
+          type: string
+          title: Issue key
+          description: Jira issue key, e.g. TG-123
+          required: false
+    - key: draft-fix
+      name: Draft a readiness fix
+      description: What concrete fix would make this Jira issue ready, naming only the missing fields?
+      function: draft-fix-fn
+      actionVerb: GET
+      inputs:
+        issueKey:
+          type: string
+          title: Issue key
+          description: Jira issue key, e.g. TG-123
+          required: false
+    - key: get-readiness
+      name: Get ticket readiness
+      description: What is the readiness score, verdict and check evidence for this Jira issue?
+      function: get-readiness-fn
+      actionVerb: GET
+      inputs:
+        issueKey:
+          type: string
+          title: Issue key
+          description: Jira issue key, e.g. TG-123
+          required: true
+    - key: find-duplicates
+      name: Find duplicate tickets
+      description: Which other Jira issues are likely duplicates of this issue, by text similarity?
+      function: find-duplicates-fn
+      actionVerb: GET
+      inputs:
+        issueKey:
+          type: string
+          title: Issue key
+          description: Jira issue key, e.g. TG-123
+          required: true
+  function:
+    - key: resolver
+      handler: index.resolver
+    - key: validator
+      # NOTE: sync validator, 25s budget. Keep it to one Jira read +
+      # deterministic scoring — no Teamwork Graph call on this path.
+      handler: index.validateTransition
+    - key: check-readiness-fn
+      handler: index.checkReadiness
+    - key: explain-blockers-fn
+      handler: index.explainBlockers
+    - key: draft-fix-fn
+      handler: index.draftFix
+    - key: get-readiness-fn
+      handler: index.getReadiness
+    - key: find-duplicates-fn
+      handler: index.findDuplicates
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+  - key: agent-prompt
+    path: prompts
+    # prompt file: prompts/prompt.md (referenced by rovo:agent above)
+permissions:
+  scopes:
+    - read:jira-work
+    - read:jira-user
+    - read:confluence-content.summary
+    - read:graph:issue:jira
+    - read:graph:issue-comment:jira
+    - read:graph:user:atlassian
+    - read:graph:team:atlassian
+    - storage:app
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/<your-app-id>
+  name: TicketGuard
+  description: Guardrail agent that scores Jira ticket readiness with cited evidence
+  keywords:
+    - ticket-readiness
+    - guardrails
+    - jira-quality
+  rovo:
+    tags:
+      - tguard
