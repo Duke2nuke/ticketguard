@@ -5,8 +5,8 @@
 # understood in this session; run `forge lint` on a real dev site
 # before treating it as valid. Do NOT claim it is deployed.
 #
-# App id: `forge create` replaces the placeholder below with the real
-# app id. Never ship the placeholder to Devpost.
+# App id: registered 28 Nov 2026 via `forge register`
+# (Developer Space: Aarambh). Never ship a placeholder to Devpost.
 modules:
   jira:issuePanel:
     - key: ticketguard-panel
@@ -15,6 +15,7 @@ modules:
         function: resolver
       render: native
       title: TicketGuard
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
   jira:workflowValidator:
     - key: ticketguard-validator
       name: TicketGuard readiness validator
@@ -36,7 +37,6 @@ modules:
   rovo:mcp:
     - key: ticketguard-mcp
       name: TicketGuard MCP
-      description: MCP tools that score Jira ticket readiness and find duplicate tickets, with cited evidence.
       tools:
         - get-readiness
         - find-duplicates
@@ -134,13 +134,12 @@ app:
     name: nodejs24.x
     memoryMB: 256
     architecture: arm64
-  id: ari:cloud:ecosystem::app/<your-app-id>
-  name: TicketGuard
+  id: ari:cloud:ecosystem::app/70707052-72ac-45f7-be3f-62c1351227df
   description: Guardrail agent that scores Jira ticket readiness with cited evidence
-  keywords:
-    - ticket-readiness
-    - guardrails
-    - jira-quality
   rovo:
-    tags:
-      - tguard
+    tag: tguard
+    description: Guardrail agent that scores Jira ticket readiness with cited evidence
+    keywords:
+      - ticket-readiness
+      - guardrails
+      - jira-quality

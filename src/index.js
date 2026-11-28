@@ -160,17 +160,6 @@ async function buildReadiness(issueKey) {
     result.evidence.push('Teamwork Graph: linked-issue lookup incomplete — duplicate check used Jira data only');
   }
 
-  // Best-effort: store the verdict as an issue entity property so the
-  // panel can show it without re-scoring. Never fatal.
-  try {
-    await api.asUser().requestJira(route`/rest/api/3/issue/${issueKey}/properties/ticketguard-readiness`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ score: result.score, verdict: result.verdict }),
-    });
-  } catch (e) {
-    console.log(`TicketGuard: entity-property store failed for ${issueKey}: ${e.message}`);
-  }
   return result;
 }
 

@@ -156,6 +156,21 @@ live run before submitting.
   `prompt: "resource:agent-prompt;prompt.md"` (resource key +
   file relative to the `prompts/` resource dir). Re-run `forge lint`
   after pulling this fix.
+- **Forge CLI 16.0.0 lint round 2 (28 Nov, on Aarambh's PC):** 9
+  errors, all fixed from the CLI's own schema
+  (`@forge/manifest` `manifest-schema.json`) + Atlassian docs:
+  (1) the best-effort entity-property PUT in `buildReadiness`
+  needed `write:jira-work` — removed instead, it was write-only
+  (nothing ever read the stored verdict; the panel re-scores via
+  the resolver), so no extra scope; (2) `jira:issuePanel` needs
+  `icon` — added Atlassian's own example icon URL; (3) `rovo:mcp`
+  forbids `description` — removed; (4) `app` forbids `name` and
+  `keywords` (name lives in the `forge register` registration) —
+  removed; (5) `app.rovo` wants singular `tag` plus `description`
+  and `keywords`, not `tags:` — restructured, keywords moved in.
+  CAREFUL: `forge register` replaced the placeholder app id in the
+  local manifest — any repo push must carry the REAL id, never
+  re-push the placeholder.
 - **Honest limit, not fixable here:** `forge lint` cannot run in
   this sandbox (EPERM chown). Recorded exactly above; first live
   step on Aarambh's machine.
