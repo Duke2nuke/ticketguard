@@ -24,8 +24,7 @@ modules:
     - key: ticketguard-agent
       name: TicketGuard
       description: Guardrail agent that scores Jira ticket readiness with cited evidence.
-      prompt:
-        resource: agent-prompt
+      prompt: "resource:agent-prompt;prompt.md"
       conversationStarters:
         - Is TG-123 ready to work on?
         - Why is this ticket blocked?

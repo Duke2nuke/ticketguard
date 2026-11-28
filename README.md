@@ -146,6 +146,16 @@ live run before submitting.
 - **Real user:** AMBER warnings are invisible at transition time
   (Forge validators return allow/block only) → documented; blockers
   surface in the panel and via Rovo instead.
+- **Forge CLI 16.0.0 lint (28 Nov, on Aarambh's PC):** `forge lint`
+  failed with `manifest.yml failed to parse content -
+  propertyValue.startsWith is not a function`. Cause found in the
+  CLI's own code (`@forge/manifest` string-resource interpolator):
+  `rovo:agent` `prompt` must be a **string**, not the object form
+  `prompt: {resource: agent-prompt}` from the public docs — the
+  interpolator calls `.startsWith('resource:')` on it. Fixed to
+  `prompt: "resource:agent-prompt;prompt.md"` (resource key +
+  file relative to the `prompts/` resource dir). Re-run `forge lint`
+  after pulling this fix.
 - **Honest limit, not fixable here:** `forge lint` cannot run in
   this sandbox (EPERM chown). Recorded exactly above; first live
   step on Aarambh's machine.
