@@ -4,7 +4,8 @@
     "@forge/bridge": "^7.0.0",
     "@forge/kvs": "^2.0.0",
     "@forge/resolver": "^2.0.0",
-    "@forge/ui": "^1.0.0"
+    "@forge/ui": "^1.0.0",
+    "buffer": "^6.0.3"
   },
   "description": "TicketGuard — Rovo guardrail agent that scores Jira ticket readiness with cited evidence. Codegeist 2026, Software Teams.",
   "engines": {

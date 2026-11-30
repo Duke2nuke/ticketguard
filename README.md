@@ -171,6 +171,15 @@ live run before submitting.
   CAREFUL: `forge register` replaced the placeholder app id in the
   local manifest — any repo push must carry the REAL id, never
   re-push the placeholder.
+- **Forge CLI 16.0.0 deploy (30 Nov, on Aarambh's PC):** lint clean
+  ("No issues found"), but `forge deploy` failed at bundling:
+  `Can't resolve 'buffer'` from `safe-buffer`, pulled in by
+  `@forge/ui` → `sha.js`. Webpack 5 no longer polyfills Node core
+  modules and Forge's bundler has no `buffer` fallback. Fix: add the
+  `buffer` npm package as a dependency (`npm install buffer`);
+  verified with a webpack 5 target-web repro that the whole
+  `@forge/ui` bundle then compiles clean, no other missing core
+  module.
 - **Honest limit, not fixable here:** `forge lint` cannot run in
   this sandbox (EPERM chown). Recorded exactly above; first live
   step on Aarambh's machine.
