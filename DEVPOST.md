@@ -27,7 +27,7 @@ these are entries, not claimed wins.
 
 **Demo video:** `[FILL IN — public YouTube link, under 5 minutes. See §4.]`
 
-**Public repo:** `[FILL IN — GitHub repo URL, after push. Must match the deployed code.]`
+**Public repo:** https://github.com/Duke2nuke/ticketguard
 
 ## 2. Description (Devpost "tell us about your project")
 
