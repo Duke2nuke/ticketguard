@@ -179,7 +179,11 @@ live run before submitting.
   `buffer` npm package as a dependency (`npm install buffer`);
   verified with a webpack 5 target-web repro that the whole
   `@forge/ui` bundle then compiles clean, no other missing core
-  module.
+  module. **Deployed 30 Nov 18:46 IST** — "Deployed TicketGuard to
+  the development environment", version 2.0.0. Install was still in
+  progress after that (`forge install`, Jira, site
+  ticketguard-dev.atlassian.net); demo ticket text is in
+  `demo-tickets.md`.
 - **Honest limit, not fixable here:** `forge lint` cannot run in
   this sandbox (EPERM chown). Recorded exactly above; first live
   step on Aarambh's machine.
