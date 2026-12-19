@@ -1,11 +1,15 @@
 // TicketGuard Jira issue panel — Forge UI Kit (render: native).
-// Migrated 19 Dec 2026 from legacy @forge/ui (UI Kit 1, unsupported
-// since Feb 2025, panel stuck on loading skeleton live) to
-// @forge/react. Verdict is always shown as a WORD (RED / AMBER /
-// GREEN), never by colour alone.
+// No JSX on purpose: live console 19 Dec 2026 showed
+// "Uncaught ReferenceError: React is not defined" from the JSX
+// transform in the Forge bundle, panel stuck on skeleton.
+// React.createElement keeps the React binding explicit.
+// Verdict is always a WORD (RED / AMBER / GREEN), never colour alone.
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, { Text, Heading, Button, useProductContext } from '@forge/react';
 import { invoke } from '@forge/bridge';
+
+const h = React.createElement;
+const F = React.Fragment;
 
 const App = () => {
   const context = useProductContext();
@@ -42,24 +46,24 @@ const App = () => {
   };
 
   if (!issueKey) {
-    return <Text>TicketGuard: no issue key available for this panel.</Text>;
+    return h(Text, null, 'TicketGuard: no issue key available for this panel.');
   }
 
   if (error && !readiness) {
-    return (
-      <>
-        <Heading size="medium">{`TicketGuard — ${issueKey}`}</Heading>
-        <Text>{`Readiness: incomplete. ${error}`}</Text>
-      </>
+    return h(
+      F,
+      null,
+      h(Heading, { size: 'medium' }, `TicketGuard — ${issueKey}`),
+      h(Text, null, `Readiness: incomplete. ${error}`)
     );
   }
 
   if (!readiness) {
-    return (
-      <>
-        <Heading size="medium">{`TicketGuard — ${issueKey}`}</Heading>
-        <Text>Checking readiness…</Text>
-      </>
+    return h(
+      F,
+      null,
+      h(Heading, { size: 'medium' }, `TicketGuard — ${issueKey}`),
+      h(Text, null, 'Checking readiness…')
     );
   }
 
@@ -70,50 +74,54 @@ const App = () => {
         ? ' (usable, but has blockers worth fixing)'
         : ' (ready to work on)';
 
-  return (
-    <>
-      <Heading size="medium">{`TicketGuard — ${issueKey}`}</Heading>
-      <Text>{`Score: ${readiness.score}/100 — Verdict: ${readiness.verdict}${verdictNote}`}</Text>
-      {readiness.incomplete ? (
-        <Text>Note: one source could not be read — this score is partial, not complete.</Text>
-      ) : null}
-      <Heading size="small">Checks</Heading>
-      {(readiness.checks || []).map((check) => (
-        <Text key={check.id}>
-          {`${check.passed ? 'PASS' : 'FAIL'} — ${check.label} (${check.weight} pts). ${check.evidence}`}
-        </Text>
-      ))}
-      {readiness.blockers && readiness.blockers.length > 0 ? (
-        <>
-          <Heading size="small">Blockers</Heading>
-          {readiness.blockers.map((blocker) => (
-            <Text key={blocker}>{`• ${blocker}`}</Text>
-          ))}
-        </>
-      ) : null}
-      <Button onClick={onDraftFix}>Draft a fix</Button>
-      {fix ? (
-        <>
-          <Heading size="small">Fix draft</Heading>
-          {(fix.fixDraft || []).map((line) => (
-            <Text key={line}>{line}</Text>
-          ))}
-        </>
-      ) : null}
-      {readiness.fixDraft && !fix ? (
-        <>
-          <Heading size="small">Fix draft</Heading>
-          {readiness.fixDraft.map((line) => (
-            <Text key={line}>{line}</Text>
-          ))}
-        </>
-      ) : null}
-    </>
-  );
+  const children = [
+    h(Heading, { key: 'title', size: 'medium' }, `TicketGuard — ${issueKey}`),
+    h(
+      Text,
+      { key: 'score' },
+      `Score: ${readiness.score}/100 — Verdict: ${readiness.verdict}${verdictNote}`
+    ),
+  ];
+
+  if (readiness.incomplete) {
+    children.push(
+      h(
+        Text,
+        { key: 'partial' },
+        'Note: one source could not be read — this score is partial, not complete.'
+      )
+    );
+  }
+
+  children.push(h(Heading, { key: 'checks-h', size: 'small' }, 'Checks'));
+  (readiness.checks || []).forEach((check) => {
+    children.push(
+      h(
+        Text,
+        { key: check.id },
+        `${check.passed ? 'PASS' : 'FAIL'} — ${check.label} (${check.weight} pts). ${check.evidence}`
+      )
+    );
+  });
+
+  if (readiness.blockers && readiness.blockers.length > 0) {
+    children.push(h(Heading, { key: 'blockers-h', size: 'small' }, 'Blockers'));
+    readiness.blockers.forEach((blocker) => {
+      children.push(h(Text, { key: blocker }, `• ${blocker}`));
+    });
+  }
+
+  children.push(h(Button, { key: 'draft-btn', onClick: onDraftFix }, 'Draft a fix'));
+
+  const fixLines = fix ? fix.fixDraft || [] : readiness.fixDraft || null;
+  if (fixLines) {
+    children.push(h(Heading, { key: 'fix-h', size: 'small' }, 'Fix draft'));
+    fixLines.forEach((line) => {
+      children.push(h(Text, { key: line }, line));
+    });
+  }
+
+  return h(F, null, children);
 };
 
-ForgeReconciler.render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
-);
+ForgeReconciler.render(h(App));
